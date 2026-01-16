@@ -146,7 +146,9 @@ export function RollTradeForm({ open, onOpenChange, onSubmit, isSubmitting, pare
             {formatLegSummary(parentTrade)}
           </div>
           <div className="text-xs text-muted-foreground mt-1">
-            Entry: ${parentTrade.entryPrice.toFixed(2)} x {parentTrade.quantity} contracts
+            Entry: ${parentTrade.entryPrice.toFixed(2)} x {parentTrade.quantity} {parentTrade.strategy === "STOCK" 
+              ? (parentTrade.quantity === 1 ? "share" : "shares") 
+              : (parentTrade.quantity === 1 ? "contract" : "contracts")}
           </div>
         </Card>
 
@@ -203,7 +205,7 @@ export function RollTradeForm({ open, onOpenChange, onSubmit, isSubmitting, pare
                   name="quantity"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contracts</FormLabel>
+                      <FormLabel>{parentTrade.strategy === "STOCK" ? "Shares" : "Contracts"}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"

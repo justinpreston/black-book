@@ -95,7 +95,9 @@ export function TradeCard({ trade, user, currentUserId, onLike, onComment }: Tra
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              {trade.quantity} {trade.quantity === 1 ? "contract" : "contracts"} @ ${trade.entryPrice.toFixed(2)}
+              {trade.quantity} {trade.strategy === "STOCK" 
+                ? (trade.quantity === 1 ? "share" : "shares") 
+                : (trade.quantity === 1 ? "contract" : "contracts")} @ ${trade.entryPrice.toFixed(2)}
             </p>
           </div>
 

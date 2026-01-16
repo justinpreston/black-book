@@ -14,9 +14,7 @@ import { randomUUID } from "crypto";
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  getAllUsers(): Promise<User[]>;
+  getUsers(): Promise<User[]>;
 
   // Trades
   getTrade(id: string): Promise<Trade | undefined>;
@@ -284,18 +282,7 @@ export class MemStorage implements IStorage {
     return this.users.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find((user) => user.username === username);
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
-  }
-
-  async getAllUsers(): Promise<User[]> {
+  async getUsers(): Promise<User[]> {
     return Array.from(this.users.values());
   }
 
@@ -348,8 +335,10 @@ export class MemStorage implements IStorage {
     let pnlPercent: number | null = null;
 
     if (insertTrade.exitPrice !== undefined && insertTrade.exitPrice !== null && insertTrade.status === "CLOSED") {
-      const cost = insertTrade.entryPrice * insertTrade.quantity * 100;
-      const proceeds = insertTrade.exitPrice * insertTrade.quantity * 100;
+      // Options use 100x multiplier (100 shares per contract), stocks use 1x
+      const multiplier = insertTrade.strategy === "STOCK" ? 1 : 100;
+      const cost = insertTrade.entryPrice * insertTrade.quantity * multiplier;
+      const proceeds = insertTrade.exitPrice * insertTrade.quantity * multiplier;
       pnl = proceeds - cost;
       pnlPercent = cost > 0 ? (pnl / cost) * 100 : 0;
     }
@@ -509,7 +498,9 @@ export class MemStorage implements IStorage {
     
     // missedPnl = what we would have made - what we actually made
     // Positive = left money on table, Negative = good exit
-    const missedPnl = (expirationPnl - actualPnl) * trade.quantity * 100;
+    // Options use 100x multiplier, stocks use 1x
+    const multiplier = trade.strategy === "STOCK" ? 1 : 100;
+    const missedPnl = (expirationPnl - actualPnl) * trade.quantity * multiplier;
 
     const updated: Trade = {
       ...trade,
@@ -604,4 +595,11 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Default to in-memory storage, can be replaced with PostgreSQL
+let storage: IStorage = new MemStorage();
+
+export function setStorage(newStorage: IStorage): void {
+  storage = newStorage;
+}
+
+export { storage };

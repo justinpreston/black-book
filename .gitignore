@@ -4,3 +4,22 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Environment files
+.env
+.env.local
+
+# Database files (keep structure, not data)
+*.db
+*.db-shm
+*.db-wal
+
+# IDE
+.vscode
+.idea
+
+# Replit
+.replit
+.local
+replit.nix
+.upm

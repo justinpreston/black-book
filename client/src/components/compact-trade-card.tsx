@@ -47,8 +47,10 @@ export function CompactTradeCard({
   let displayPnlPercent = trade.pnlPercent;
   
   if (trade.status === "OPEN" && currentQuote && trade.entryPrice > 0) {
-    const currentValue = currentQuote.price * trade.quantity * 100; // Options are 100 shares per contract
-    const entryValue = trade.entryPrice * trade.quantity * 100;
+    // Options use 100x multiplier (100 shares per contract), stocks use 1x
+    const multiplier = trade.strategy === "STOCK" ? 1 : 100;
+    const currentValue = currentQuote.price * trade.quantity * multiplier;
+    const entryValue = trade.entryPrice * trade.quantity * multiplier;
     displayPnl = currentValue - entryValue;
     displayPnlPercent = ((currentQuote.price - trade.entryPrice) / trade.entryPrice) * 100;
   }
@@ -179,7 +181,9 @@ export function CompactTradeCard({
         </div>
 
         <div className="text-xs text-muted-foreground mb-3">
-          {trade.quantity} {trade.quantity === 1 ? "contract" : "contracts"} @ ${trade.entryPrice.toFixed(2)}
+          {trade.quantity} {trade.strategy === "STOCK" 
+            ? (trade.quantity === 1 ? "share" : "shares") 
+            : (trade.quantity === 1 ? "contract" : "contracts")} @ ${trade.entryPrice.toFixed(2)}
         </div>
 
         {trade.status === "CLOSED" && trade.missedPnl !== null && (

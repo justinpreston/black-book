@@ -2,9 +2,15 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import cookieParser from "cookie-parser";
+import { sqliteStorage } from "./sqlite-storage";
+import { setStorage } from "./storage";
 
 const app = express();
 const httpServer = createServer(app);
+
+// Use SQLite storage
+setStorage(sqliteStorage);
 
 declare module "http" {
   interface IncomingMessage {
@@ -12,6 +18,7 @@ declare module "http" {
   }
 }
 
+app.use(cookieParser());
 app.use(
   express.json({
     verify: (req, _res, buf) => {
@@ -32,6 +39,8 @@ export function log(message: string, source = "express") {
 
   console.log(`${formattedTime} [${source}] ${message}`);
 }
+
+log("Using SQLite storage (blackbook.db)", "storage");
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -85,14 +94,8 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    },
-  );
+  const host = process.env.HOST || "localhost";
+  httpServer.listen(port, host, () => {
+    log(`serving on http://${host}:${port}`);
+  });
 })();

@@ -3,6 +3,10 @@
 ## Design Approach
 **Hybrid System-Based with Creative Flair**: Using shadcn/ui component library as the foundation (per user request) while incorporating modern fintech aesthetics inspired by Robinhood's approachability and Linear's refined execution. The design balances professional trading credibility with social engagement features.
 
+## Supported Trade Types
+- **Stock Trades**: Buy/sell shares with price-per-share P&L calculations
+- **Options Trades**: Single-leg (calls/puts) and multi-leg strategies (spreads, iron condors, butterflies, etc.) with 100x contract multiplier for P&L
+
 ## Core Design Elements
 
 ### Typography
